@@ -2,7 +2,6 @@
 import { ref, onMounted } from 'vue'
 import { useSearchStore } from '@/stores/searchStore'
 import { useCollectionStore } from '@/stores/collectionStore'
-import SearchResultItem from '@/components/SearchResultItem.vue'
 import SearchAlbumRowItem from '@/components/SearchAlbumRowItem.vue'
 
 const searchStore = useSearchStore()

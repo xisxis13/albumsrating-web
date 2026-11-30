@@ -3,7 +3,7 @@ import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useCollectionStore } from '@/stores/collectionStore'
 import { EighthNotes } from '@lucide/vue'
-import CollectionCardItem from '@/components/CollectionCardItem.vue'
+import CollectionAlbumRowItem from '@/components/CollectionAlbumRowItem.vue'
 import type { CollectionItem } from '@/types/collection'
 
 const collectionStore = useCollectionStore()
@@ -55,12 +55,15 @@ function remove(item: CollectionItem) {
       </RouterLink>
     </div>
 
-    <ul v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3 sm:gap-4">
+    <ul 
+      v-else 
+      class="flex flex-col gap-2"
+    >
       <li
         v-for="item in collectionStore.items"
         :key="item.reviewId"
       >
-        <CollectionCardItem
+        <CollectionAlbumRowItem
           :to="`/album/${item.album.spotifyId}`"
           :album="item.album"
           :average-rating="item.album.review.averageRating!!"
