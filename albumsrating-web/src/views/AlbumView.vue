@@ -18,6 +18,7 @@ import {
 } from '@lucide/vue'
 import TrackRow from '@/components/TrackRow.vue'
 import RatingDistributionItem from '@/components/RatingDistributionItem.vue'
+import Dialog from '@/components/Dialog.vue'
 
 import type { AlbumTrack } from '@/types/album'
 import type { RatingValue } from '@/types/review'
@@ -37,6 +38,7 @@ const isRightMenuOpen = ref(false)
 const isEditingComment = ref(false)
 const isUpdating = ref(false)
 const comment = ref('')
+const isDialogOpen = ref(false)
 
 const ratingDistribution = computed(() => {
   const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
@@ -77,15 +79,16 @@ async function addToCollection() {
   await albumStore.fetchAlbum(spotifyId.value, true)
 }
 
+function requestRemoveFromCollection() {
+  if (!albumStore.album?.review) return
+  isDialogOpen.value = true
+}
+
 async function removeFromCollection() {
   const album = albumStore.album
   if (!album?.review) return
 
-  const confirmed = window.confirm(
-    `Retirer « ${album.title} » de votre collection ?\nVos notes et commentaires sur cet album seront supprimés.`
-  )
-  if (!confirmed) return
-
+  isDialogOpen.value = false
   await collectionStore.removeAlbum(album.review.id)
   isRightMenuOpen.value = false
   await albumStore.fetchAlbum(spotifyId.value, true)
@@ -195,6 +198,13 @@ const hasComment = computed(() => {
   return albumStore.album?.review?.comment
 })
 
+const removeDialogTitle = computed(() => {
+  const title = albumStore.album?.title
+  return title
+    ? `Retirer « ${title} » de votre collection ?`
+    : 'Retirer cet album de votre collection ?'
+})
+
 const lastModifiedDate = computed(() => {
   const lastModifiedAt = albumStore.album?.review?.lastModifiedAt
   if (!lastModifiedAt) return null
@@ -236,7 +246,7 @@ const lastModifiedDate = computed(() => {
           </span>
 
           <button
-            @click="removeFromCollection"
+            @click="requestRemoveFromCollection"
             class="flex items-center justify-center pl-3 pr-4 py-2 rounded-extra-small text-on-error-container bg-error-container hover:px-4 hover:bg-error hover:text-on-error hover:rounded-full transition-all cursor-pointer"
           >
             <Trash2 class="w-6 h-6" />
@@ -541,4 +551,13 @@ const lastModifiedDate = computed(() => {
       Dernière modification le {{ lastModifiedDate }}
     </span>
   </div>
+
+  <Dialog
+    :is-open="isDialogOpen"
+    :title="removeDialogTitle"
+    subtitle="Vos notes et commentaires sur cet album seront également supprimés."
+    :is-destructive="true"
+    @cancel="isDialogOpen = false"
+    @action="removeFromCollection"
+  />
 </template>
