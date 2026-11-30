@@ -32,7 +32,7 @@ function formatYear(date: string) {
 </script>
 
 <template>
-  <div class="flex flex-1 items-center min-w-0 py-2 pr-2 md:pr-0 gap-4 rounded-small ">
+  <div class="flex flex-1 items-center min-w-0 py-2 pr-2 md:pr-0 gap-4 rounded-small hover:bg-surface-container-low">
     <RouterLink
       :to="{ name: 'album', params: { spotifyId: album.spotifyId } }"
       class="flex min-w-0 flex-1 gap-4 rounded-small cursor-pointer"
@@ -41,7 +41,7 @@ function formatYear(date: string) {
         v-if="album.coverUrl"
         :src="album.coverUrl"
         :alt="`Cover de ${album.title}`"
-        class="aspect-square w-24 rounded-small object-cover"
+        class="aspect-square w-24 rounded-small object-cover shadow-sm"
       >
 
       <div v-else class="flex items-center justify-center aspect-square w-24 rounded-small bg-surface-container-high">
