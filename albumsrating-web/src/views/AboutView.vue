@@ -94,7 +94,7 @@ function goBack() {
       </div>
     </div>
 
-    <span class="w-full pt-6 text-center body-medium text-outline">Version : 0.3.3</span>
+    <span class="w-full pt-6 text-center body-medium text-outline">Version : 1.0.0</span>
   </div>
 </template>
 
