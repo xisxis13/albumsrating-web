@@ -94,7 +94,7 @@ const strokeDashoffset = computed(() => {
         v-else
         class="flex flex-col items-center justify-center gap-1 shrink-0 text-on-primary-container"
       >
-        <svg class="w-10 h-10 -rotate-90 shrink-0" viewBox="0 0 36 36">
+        <svg class="w-8 h-8 -rotate-90 shrink-0" viewBox="0 0 36 36">
           <circle
             cx="18"
             cy="18"
