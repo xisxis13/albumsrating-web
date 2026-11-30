@@ -38,7 +38,7 @@ function handleThemeChange(event: Event) {
 
 function handleColorSchemeChange(event: Event) {
   const newColorScheme = (event.target as HTMLSelectElement).value as ColorScheme
-  settingsStore.updateColorScheme(newColorScheme)
+  void settingsStore.updateColorScheme(newColorScheme)
 }
 </script>
 
@@ -103,16 +103,15 @@ function handleColorSchemeChange(event: Event) {
           <SwatchBook class="text-on-surface w-5 h-5" />
           <div class="flex flex-col flex-1">
             <span class="title-medium text-on-surface">Palette de couleur</span>
-            <span class="body-medium text-outline">Cette fonctionnalité sera disponible dans une prochaine version.</span>
           </div>
 
           <div class="relative">
-            <!-- <ChevronDown class="absolute right-3 top-1.5 text-on-surface-variant w-5 h-5 pointer-events-none" /> -->
+            <ChevronDown class="absolute right-3 top-1.5 text-on-surface-variant w-5 h-5 pointer-events-none" />
             <select
-              disabled
-              v-model="settingsStore.colorScheme.value"
-              @change="handleColorSchemeChange"            
-              class="w-32 px-4 pr-10 py-1 rounded-medium body-medium text-right text-on-surface appearance-none cursor-not-allowed"
+              :value="settingsStore.colorScheme.value"
+              :disabled="settingsStore.loading"
+              @change="handleColorSchemeChange"
+              class="w-32 px-4 pr-10 py-1 rounded-medium body-medium text-right text-on-surface appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <option v-for="scheme in COLORSCHEMES" :key="scheme.value" :value="scheme.value">
                 {{ scheme.label }}

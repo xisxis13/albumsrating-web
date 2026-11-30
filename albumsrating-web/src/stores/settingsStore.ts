@@ -76,15 +76,24 @@ export const useSettingsStore = defineStore('settings', () => {
     const userId = settings.value?.userId ?? authStore.user?.id
     if (!userId) return
 
+    if (!settings.value) {
+      settings.value = {
+        userId,
+        theme: DEFAULT_THEME.value,
+        colorScheme: DEFAULT_COLOR_SCHEME.value,
+      }
+    }
+
+    const previousColorScheme = settings.value.colorScheme
+    settings.value.colorScheme = newColorScheme
     loading.value = true
 
     try {
       await settingsService.updateColorScheme(userId, newColorScheme)
-
-      if (settings.value) {
-        settings.value.colorScheme = newColorScheme
-      }
     } catch (error) {
+      if (settings.value?.colorScheme === newColorScheme) {
+        settings.value.colorScheme = previousColorScheme
+      }
       notificationStore.error(getErrorMessage(error))
     } finally {
       loading.value = false
