@@ -32,7 +32,7 @@ function formatYear(date: string) {
 </script>
 
 <template>
-  <div class="flex flex-1 items-center min-w-0 py-2 gap-4 rounded-small ">
+  <div class="flex flex-1 items-center min-w-0 py-2 pr-2 md:pr-0 gap-4 rounded-small ">
     <RouterLink
       :to="{ name: 'album', params: { spotifyId: album.spotifyId } }"
       class="flex min-w-0 flex-1 gap-4 rounded-small cursor-pointer"
