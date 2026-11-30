@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useProfileStore } from '@/stores/profileStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { COLORSCHEMES, THEMES } from '@/constants/themes'
 import { ArrowLeft, Blend, SwatchBook, Info, ChevronRight, ChevronDown, SquareSplitHorizontal } from '@lucide/vue'
+import Dialog from '@/components/Dialog.vue'
 import type { ColorScheme, Theme } from '@/types/userSettings'
 
 const router = useRouter()
 const authStore = useAuthStore()
 const profileStore = useProfileStore()
 const settingsStore = useSettingsStore()
+const isDialogOpen = ref(false)
 
 onMounted(() => {
   if (authStore.user) {
@@ -157,10 +159,19 @@ function handleColorSchemeChange(event: Event) {
 
     <button
       class="w-full px-6 py-3 rounded-full bg-error text-on-error label-large cursor-pointer"
-      @click="authStore.signOut()"
+      @click="isDialogOpen = true"
       :disabled="authStore.loading"
     >
       Se déconnecter
     </button>
   </div>
+
+  <Dialog
+    :is-open="isDialogOpen"
+    title="Confirmer la déconnexion"
+    subtitle="Vous pourrez vous reconnecter quand vous le souhaitez."
+    :is-destructive="true"
+    @cancel="isDialogOpen = false"
+    @action="authStore.signOut()"
+  />
 </template>
