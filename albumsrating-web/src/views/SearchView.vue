@@ -3,7 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useSearchStore } from '@/stores/searchStore'
 import { useCollectionStore } from '@/stores/collectionStore'
 import SearchResultItem from '@/components/SearchResultItem.vue'
-import AlbumRowItem from '@/components/AlbumRowItem.vue'
+import SearchAlbumRowItem from '@/components/SearchAlbumRowItem.vue'
 
 const searchStore = useSearchStore()
 const collectionStore = useCollectionStore()
@@ -58,7 +58,7 @@ function submit() {
         :key="album.spotifyId"
         class="flex min-w-0"
       >
-        <AlbumRowItem
+        <SearchAlbumRowItem
           :to="`/album/${album.spotifyId}`"
           :album="album"
           :is-in-collection="collectionStore.has(album.spotifyId)"
