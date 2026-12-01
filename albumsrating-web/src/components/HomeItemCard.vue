@@ -39,12 +39,19 @@ const ratingProgress = computed(() => {
   return Math.round((props.ratedTracks / props.totalTracks) * 100)
 })
 
-const circleRadius = 14
-const circleCircumference = 2 * Math.PI * circleRadius
+const ratedTrackCount = computed(() =>
+  Math.min(Math.max(props.ratedTracks, 0), Math.max(props.totalTracks, 0)),
+)
 
-const strokeDashoffset = computed(() => {
-  return circleCircumference - (ratingProgress.value / 100) * circleCircumference
-})
+const unratedTrackCount = computed(() =>
+  Math.max(props.totalTracks - ratedTrackCount.value, 0),
+)
+
+const progressBarColumns = computed(() =>
+  props.totalTracks > 0
+    ? `${ratedTrackCount.value}fr ${unratedTrackCount.value}fr`
+    : '0fr 1fr',
+)
 </script>
 
 <template>
@@ -74,55 +81,42 @@ const strokeDashoffset = computed(() => {
         <span class="body-small text-outline truncate">{{ album.releaseYear }}</span>
       </div>
 
-      <div class="flex items-center justify-between w-full">
-        <div
-          class="flex items-center justify-center w-fit px-2 py-1 gap-1 rounded-full bg-primary-container text-on-primary-container"
-        >
-          <Star class="w-3.5 h-3.5 fill-current" />
-
-          <span 
-            v-if="averageRating"
-            class="label-large"
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <div
+            class="flex items-center justify-center w-fit mt-1 gap-1 text-primary"
           >
-            {{ averageRating.toFixed(1) }}
-          </span>
+            <Star class="w-3.5 h-3.5 fill-current" />
 
-          <span 
-            v-else
-            class="label-large"
-          >
-            /
-          </span>
+            <span
+              v-if="averageRating"
+              class="label-large"
+            >
+              {{ averageRating.toFixed(1) }}
+            </span>
+
+            <span
+              v-else
+              class="label-large"
+            >
+              /
+            </span>
+          </div>
+
+          <span class="label-medium text-on-surface-variant">{{ ratedTracks }} / {{ totalTracks }} titres ({{ ratingProgress }}%)</span>
         </div>
 
         <div
-          class="flex items-center justify-center w-fit px-2 py-1 gap-1 rounded-full bg-primary-container text-on-primary-container"
+          class="grid h-2 w-full gap-1"
+          :style="{ gridTemplateColumns: progressBarColumns }"
+          role="progressbar"
+          aria-label="Progression des titres notés"
+          :aria-valuemin="0"
+          :aria-valuemax="Math.max(totalTracks, 1)"
+          :aria-valuenow="ratedTrackCount"
         >
-          <svg class="w-4 h-4 -rotate-90 shrink-0" viewBox="0 0 36 36">
-            <circle
-              cx="18"
-              cy="18"
-              :r="circleRadius"
-              fill="none"
-              class="stroke-on-primary-container/20"
-              stroke-width="6"
-            />
-            <circle
-              cx="18"
-              cy="18"
-              :r="circleRadius"
-              fill="none"
-              class="stroke-primary transition-all duration-500 ease-out"
-              stroke-width="6"
-              stroke-linecap="round"
-              :stroke-dasharray="circleCircumference"
-              :stroke-dashoffset="strokeDashoffset"
-            />
-          </svg>
-
-          <span class="label-large">
-            {{ ratingProgress }}%
-          </span>
+          <div class="min-w-0 rounded-full bg-primary transition-[grid-template-columns] duration-500" />
+          <div class="min-w-0 rounded-full bg-secondary-container" />
         </div>
       </div>
     </RouterLink>
