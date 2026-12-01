@@ -85,7 +85,7 @@ function formatYear(date: string) {
         v-else
         @click="emit('add')"
         :disabled="isAdding"
-        class="flex items-center justify-center aspect-square w-10 rounded-small text-on-surface-variant bg-surface-container cursor-pointer"
+        class="flex items-center justify-center aspect-square w-10 rounded-small text-on-surface-variant bg-surface-container cursor-pointer disabled:opacity-50 disabled:cursor-wait"
       >
         <Plus class="w-5 h-5" />
       </button>
