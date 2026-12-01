@@ -3,6 +3,7 @@ import { ref, computed, watch, nextTick } from 'vue'
 import { RATINGS } from '@/constants/ratings';
 
 import { X, Trash2, ChevronDown } from '@lucide/vue'
+import Dialog from '@/components/Dialog.vue'
 
 import type { PropType } from 'vue'
 import type { RatingValue } from '@/types/review';
@@ -44,6 +45,15 @@ const isEditingComment = ref(false)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const selectedValue = ref<RatingValue | null>(null)
 const hasComment = computed(() => !!props.initialComment)
+const pendingDeletion = ref<'rating' | 'comment' | null>(null)
+const deleteDialogTitle = computed(() =>
+  pendingDeletion.value === 'rating' ? 'Supprimer la note ?' : 'Supprimer le commentaire du titre ?',
+)
+const deleteDialogSubtitle = computed(() =>
+  pendingDeletion.value === 'rating'
+    ? `La note de « ${props.trackTitle} » sera supprimée définitivement.`
+    : `Le commentaire de « ${props.trackTitle} » sera supprimé définitivement.`,
+)
 
 function adjustHeight() {
   nextTick(() => {
@@ -62,6 +72,8 @@ watch(
       commentText.value = props.initialComment || ''
       selectedValue.value = props.initialRating
       adjustHeight()
+    } else {
+      pendingDeletion.value = null
     }
   },
   { immediate: true }
@@ -97,6 +109,14 @@ function handleDeleteRating() {
   emit('delete-rating')
 }
 
+function confirmDeletion() {
+  const deletion = pendingDeletion.value
+  pendingDeletion.value = null
+
+  if (deletion === 'rating') handleDeleteRating()
+  else if (deletion === 'comment') handleDeleteComment()
+}
+
 async function handleSubmit() {
   isSaving.value = true
   const value = commentText.value.trim() || null
@@ -109,6 +129,14 @@ async function handleSubmit() {
 function handleDeleteComment() {
   if (isSaving.value) return
   emit('delete-comment')
+}
+
+function requestDeletion(deletion: 'rating' | 'comment') {
+  pendingDeletion.value = deletion
+}
+
+function cancelDeletion() {
+  pendingDeletion.value = null
 }
 </script>
 
@@ -143,8 +171,8 @@ function handleDeleteComment() {
         <div class="flex flex-col items-start pb-2 gap-2">
           <span class="title-medium text-on-surface">Note</span>
 
-          <div class="flex w-fit gap-0.5 rounded-full overflow-hidden">
-            <div class="relative flex items-center w-52">
+          <div class="flex w-full gap-0.5 rounded-full overflow-hidden">
+            <div class="relative flex items-center w-full">
               <span
                 v-if="selectedValue !== null"
                 class="absolute left-4 w-4 h-4 rounded-full pointer-events-none"
@@ -154,7 +182,7 @@ function handleDeleteComment() {
                 v-model="selectedValue"
                 @change="handleRatingChange"
                 :class="[
-                  'w-full pr-11 py-3 rounded-extra-small bg-surface-container-high body-medium text-on-surface appearance-none cursor-pointer focus:rounded-l-full',
+                  'w-full pr-11 py-3 rounded-full bg-surface-container-high body-medium text-on-surface appearance-none cursor-pointer',
                   selectedValue === null ? 'pl-4' : 'pl-11',
                 ]"
               >
@@ -166,15 +194,17 @@ function handleDeleteComment() {
 
               <ChevronDown class="absolute right-4 w-5 h-5 text-on-surface-variant pointer-events-none" />
             </div>
-    
-            <button
-              type="button"
-              @click="handleDeleteRating"
-              class="flex items-center justify-center pl-3 pr-4 py-2 rounded-extra-small text-on-error-container bg-error-container hover:px-4 hover:bg-error hover:text-on-error hover:rounded-full transition-all cursor-pointer"
-            >
-              <Trash2 class="w-6 h-6" />
-            </button>
           </div>
+
+          <button
+            v-if="selectedValue !== null"
+            type="button"
+            @click="requestDeletion('rating')"
+            class="flex items-center justify-start w-full px-1 py-2 gap-2 text-error hover:px-4 hover:bg-error hover:text-on-error hover:rounded-full transition-all cursor-pointer"
+          >
+            <Trash2 class="w-6 h-6" />
+            <span class="label-medium whitespace-nowrap">Supprimer la note</span>
+          </button>
         </div>
 
         <!-- Comment -->
@@ -202,14 +232,6 @@ function handleDeleteComment() {
             </div>
 
             <div v-if="!isEditingComment" class="flex gap-0.5">
-              <button
-                v-if="hasComment"
-                @click="handleDeleteComment"
-                class="flex flex-1 items-center justify-center px-4 py-2 rounded-extra-small text-on-error-container bg-error-container hover:bg-error hover:text-on-error transition-all cursor-pointer"
-              >
-                <Trash2 class="w-6 h-6" />
-              </button>
-
               <button
                 @click="startEditing"
                 class="flex flex-3 items-center justify-center px-4 py-3 rounded-extra-small bg-primary-container label-medium whitespace-nowrap text-on-primary-container cursor-pointer hover:bg-primary-container/80 transition-colors"
@@ -250,8 +272,27 @@ function handleDeleteComment() {
               </div>
             </form>
           </div>
+
+          <button
+            v-if="hasComment"
+            type="button"
+            @click="requestDeletion('comment')"
+            class="flex items-center justify-start w-full px-1 py-2 gap-2 text-error hover:px-4 hover:bg-error hover:text-on-error hover:rounded-full transition-all cursor-pointer"
+          >
+            <Trash2 class="w-6 h-6" />
+            <span class="label-medium whitespace-nowrap">Supprimer le commentaire</span>
+          </button>
         </div>
       </div>
     </div>
   </Teleport>
+
+  <Dialog
+    :is-open="pendingDeletion !== null"
+    :title="deleteDialogTitle"
+    :subtitle="deleteDialogSubtitle"
+    :is-destructive="true"
+    @cancel="cancelDeletion"
+    @action="confirmDeletion"
+  />
 </template>

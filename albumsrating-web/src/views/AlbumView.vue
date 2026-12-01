@@ -39,6 +39,7 @@ const isEditingComment = ref(false)
 const isUpdating = ref(false)
 const comment = ref('')
 const isDialogOpen = ref(false)
+const isDeleteAlbumCommentDialogOpen = ref(false)
 
 const ratingDistribution = computed(() => {
   const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
@@ -117,6 +118,18 @@ async function updateAlbumComment() {
     // Erreur déjà notifiée par albumDetailStore
   } finally {
     isUpdating.value = false
+  }
+}
+
+async function handleDeleteAlbumComment() {
+  const reviewId = albumStore.album?.review?.id
+  if (!reviewId) return
+
+  try {
+    await albumStore.updateAlbumComment(null)
+    isDeleteAlbumCommentDialogOpen.value = false
+  } catch {
+    // Erreur déjà notifiée par albumDetailStore
   }
 }
 
@@ -473,6 +486,15 @@ const lastModifiedDate = computed(() => {
           </div>
         </form>
       </div>
+
+      <button
+        v-if="hasComment"
+        @click="isDeleteAlbumCommentDialogOpen = true"
+        class="flex items-center justify-start w-full px-1 py-2 gap-2 text-error hover:px-4 hover:bg-error hover:text-on-error hover:rounded-full transition-all cursor-pointer"
+      >
+        <Trash2 class="w-6 h-6" />
+        <span class="label-medium whitespace-nowrap">Supprimer le commentaire</span>
+      </button>
     </div>
 
     <!-- Rating distribution -->
@@ -559,5 +581,14 @@ const lastModifiedDate = computed(() => {
     :is-destructive="true"
     @cancel="isDialogOpen = false"
     @action="removeFromCollection"
+  />
+
+  <Dialog
+    :is-open="isDeleteAlbumCommentDialogOpen"
+    title="Supprimer le commentaire global ?"
+    subtitle="Cette action supprimera définitivement votre commentaire sur cet album."
+    :is-destructive="true"
+    @cancel="isDeleteAlbumCommentDialogOpen = false"
+    @action="handleDeleteAlbumComment"
   />
 </template>
