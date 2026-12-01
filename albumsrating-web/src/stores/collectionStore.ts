@@ -24,13 +24,18 @@ export const useCollectionStore = defineStore('collection', () => {
     return adding.value.includes(spotifyId)
   }
 
-  const recentlyAdded = computed(() => items.value.slice(0, 5))
+  const recentlyAdded = computed(() => items.value.slice(0, 8))
 
   const recentlyUpdated = computed(() =>
     [...items.value]
       .filter((item) => item.lastModifiedAt !== item.createdAt)
+      .filter(
+        (item) =>
+          item.album.tracks.length > 0 &&
+          item.album.tracks.some((track) => track.review?.rating == null),
+      )
       .sort((a, b) => new Date(b.lastModifiedAt).getTime() - new Date(a.lastModifiedAt).getTime())
-      .slice(0, 5),
+      .slice(0, 8),
   )
 
   async function fetchCollection(force = false) {
